@@ -36,6 +36,7 @@ import {
 } from '@/app/utils';
 import { FilterDateCalendar, TableHeader } from '../shared';
 import {
+  ReservationSource,
   ReservationType,
   getReservationTypeConfig,
   getStoredReservationType,
@@ -212,7 +213,17 @@ const BookingTable: React.FC<BookingTableProps> = ({ userPermissions }) => {
 
   const clientNameBodyTemplate = useCallback(
     (rowData: IBooking) =>
-      isLoading ? <Skeleton width="100px" /> : <div>{rowData.client_name}</div>,
+      isLoading ? <Skeleton width="100px" /> : (
+        <div>
+          {rowData.source_type === ReservationSource.CUSTOMER_PANEL && (
+            <i
+              className="pi pi-globe mr-2 text-500"
+              title="Online (через сайт)"
+            />
+          )}
+          {rowData.client_name}
+        </div>
+      ),
     [isLoading],
   );
 

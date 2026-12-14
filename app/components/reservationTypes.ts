@@ -5,6 +5,12 @@
  * Права у косметолога сейчас те же, что у доктора (`reservation.*`) — если
  * бэкенд их разделит, правится только этот файл.
  */
+/** Откуда создан резерв: админка или сайт клиента (поле `source_type`). */
+export enum ReservationSource {
+  ADMIN_PANEL = 1,
+  CUSTOMER_PANEL = 2,
+}
+
 export enum ReservationType {
   DOCTOR = 1,
   COSMETOLOGIST = 2,

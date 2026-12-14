@@ -1,6 +1,6 @@
 import { Nullable } from 'primereact/ts-helpers';
 
-import { ReservationType } from './components/reservationTypes';
+import { ReservationSource, ReservationType } from './components/reservationTypes';
 
 export interface ITotalAmount {
   advance: string;
@@ -275,6 +275,7 @@ export interface IBooking {
   advance_amount: number;
   reservation_type?: ReservationType;
   reservation_type_name?: string;
+  source_type?: ReservationSource;
 }
 
 export interface IServiceRS {
