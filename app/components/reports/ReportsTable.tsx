@@ -16,7 +16,6 @@ import { Toast } from 'primereact/toast';
 import { Message } from 'primereact/message';
 import { Skeleton } from 'primereact/skeleton';
 import { InputText } from 'primereact/inputtext';
-import { InputNumber } from 'primereact/inputnumber';
 import { Dropdown } from 'primereact/dropdown';
 import { useDebounce } from 'primereact/hooks';
 
@@ -54,9 +53,10 @@ const ReportsTable: React.FC<ReportsTableProps> = ({ userPermissions }) => {
     DataTableExpandedRows | DataTableValueArray
   >();
   const [clientName, debouncedClientName, setClientName] = useDebounce('', 400);
-  const [clientPhone, debouncedClientPhone, setClientPhone] = useDebounce<
-    number | null
-  >(null, 400);
+  const [clientPhone, debouncedClientPhone, setClientPhone] = useDebounce(
+    '',
+    400,
+  );
   const [doctors, setDoctors] = useState<IDoctor[]>();
   const [doctor, setDoctor] = useState<IDoctor>();
 
@@ -74,7 +74,7 @@ const ReportsTable: React.FC<ReportsTableProps> = ({ userPermissions }) => {
         from_date: fromDate,
         to_date: toDate,
         client_name: debouncedClientName,
-        client_phone: debouncedClientPhone,
+        client_phone: debouncedClientPhone.replace(/\D/g, '') || undefined,
         user_id: doctor?.id,
       });
 
@@ -85,7 +85,7 @@ const ReportsTable: React.FC<ReportsTableProps> = ({ userPermissions }) => {
           from_date: fromDate,
           to_date: toDate,
           client_name: debouncedClientName,
-          client_phone: debouncedClientPhone,
+          client_phone: debouncedClientPhone.replace(/\D/g, '') || undefined,
           user_id: doctor?.id,
         });
         setTotalAmount(total);
@@ -206,14 +206,13 @@ const ReportsTable: React.FC<ReportsTableProps> = ({ userPermissions }) => {
   const clientPhoneFilterTemplate = useCallback(
     () =>
       hasPermission('service.filter.client_phone') ? (
-        <InputNumber
+        <InputText
           className="input-phone-filter"
           id="client_phone"
           placeholder="+994 99 999-99-99"
           value={clientPhone}
-          onChange={(e) => setClientPhone(e.value)}
-          prefix="+"
-          useGrouping={false}
+          onChange={(e) => setClientPhone(e.target.value)}
+          inputMode="tel"
         />
       ) : null,
     [hasPermission, clientPhone, setClientPhone],

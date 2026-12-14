@@ -14,7 +14,6 @@ import { Tag } from 'primereact/tag';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown, DropdownChangeEvent } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
-import { InputNumber } from 'primereact/inputnumber';
 import { Message } from 'primereact/message';
 import { MultiSelect } from 'primereact/multiselect';
 import { Skeleton } from 'primereact/skeleton';
@@ -88,9 +87,10 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
   // Filters
   const [filter, setFilter] = useState(false);
   const [clientName, debouncedClientName, setClientName] = useDebounce('', 400);
-  const [clientPhone, debouncedClientPhone, setClientPhone] = useDebounce<
-    number | null
-  >(null, 400);
+  const [clientPhone, debouncedClientPhone, setClientPhone] = useDebounce(
+    '',
+    400,
+  );
   const [dates, setDates] = useState<Date[]>([new Date(), new Date()]);
 
   // Pagination
@@ -142,7 +142,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
           from_date: fromDate,
           to_date: toDate,
           client_name: debouncedClientName,
-          client_phone: debouncedClientPhone,
+          client_phone: debouncedClientPhone.replace(/\D/g, '') || undefined,
           service_types: serviceTypesFilter?.map((i) => i.id),
           user_id: doctor?.id,
         });
@@ -164,7 +164,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
             from_date: fromDate,
             to_date: toDate,
             client_name: debouncedClientName,
-            client_phone: debouncedClientPhone,
+            client_phone: debouncedClientPhone.replace(/\D/g, '') || undefined,
             service_types: serviceTypesFilter?.map((i) => i.id),
             user_id: doctor?.id,
           });
@@ -249,7 +249,7 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
       from_date: fromDate,
       to_date: toDate,
       client_name: debouncedClientName,
-      client_phone: debouncedClientPhone,
+      client_phone: debouncedClientPhone.replace(/\D/g, '') || undefined,
       service_types: serviceTypesFilter?.map((i) => i.id),
       user_id: doctor?.id,
     });
@@ -427,7 +427,13 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
           )}
         </>
       ),
-    [isLoading, isPerformer, hasPermission, handleEditService, handleDeleteClick],
+    [
+      isLoading,
+      isPerformer,
+      hasPermission,
+      handleEditService,
+      handleDeleteClick,
+    ],
   );
 
   // Filter Templates
@@ -486,14 +492,13 @@ const ServicesTable: React.FC<ServicesTableProps> = ({
   const clientPhoneFilterTemplate = useCallback(
     () =>
       hasPermission('service.filter.client_phone') ? (
-        <InputNumber
+        <InputText
           className="input-phone-filter"
           id="client_phone"
           placeholder="+994 99 999-99-99"
           value={clientPhone}
-          onChange={(e) => setClientPhone(e.value)}
-          prefix="+"
-          useGrouping={false}
+          onChange={(e) => setClientPhone(e.target.value)}
+          inputMode="tel"
         />
       ) : null,
     [hasPermission, clientPhone, setClientPhone],

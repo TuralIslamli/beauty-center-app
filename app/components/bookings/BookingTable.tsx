@@ -13,7 +13,6 @@ import { Tag } from 'primereact/tag';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown, DropdownChangeEvent } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
-import { InputNumber } from 'primereact/inputnumber';
 import { Skeleton } from 'primereact/skeleton';
 import { useDebounce } from 'primereact/hooks';
 
@@ -69,9 +68,10 @@ const BookingTable: React.FC<BookingTableProps> = ({ userPermissions }) => {
   // Filters
   const [filter, setFilter] = useState(false);
   const [clientName, debouncedClientName, setClientName] = useDebounce('', 400);
-  const [clientPhone, debouncedClientPhone, setClientPhone] = useDebounce<
-    number | null
-  >(null, 400);
+  const [clientPhone, debouncedClientPhone, setClientPhone] = useDebounce(
+    '',
+    400,
+  );
   const [serviceTypesFilter, setServiceTypesFilter] =
     useState<IServiceType[]>();
   const [dates, setDates] = useState<Date[]>([new Date(), new Date()]);
@@ -121,7 +121,7 @@ const BookingTable: React.FC<BookingTableProps> = ({ userPermissions }) => {
           from_date: fromDate,
           to_date: toDate,
           client_name: debouncedClientName,
-          client_phone: debouncedClientPhone,
+          client_phone: debouncedClientPhone.replace(/\D/g, '') || undefined,
           doctor_id: doctor?.id,
           reservation_type: reservationType,
         });
@@ -213,7 +213,9 @@ const BookingTable: React.FC<BookingTableProps> = ({ userPermissions }) => {
 
   const clientNameBodyTemplate = useCallback(
     (rowData: IBooking) =>
-      isLoading ? <Skeleton width="100px" /> : (
+      isLoading ? (
+        <Skeleton width="100px" />
+      ) : (
         <div>
           {rowData.source_type === ReservationSource.CUSTOMER_PANEL && (
             <i
@@ -391,20 +393,24 @@ const BookingTable: React.FC<BookingTableProps> = ({ userPermissions }) => {
           onChange={(e) => setClientName(e.target.value)}
         />
       ) : null,
-    [hasPermission, typePermissions.filterClientName, clientName, setClientName],
+    [
+      hasPermission,
+      typePermissions.filterClientName,
+      clientName,
+      setClientName,
+    ],
   );
 
   const clientPhoneFilterTemplate = useCallback(
     () =>
       hasPermission(typePermissions.filterClientPhone) ? (
-        <InputNumber
+        <InputText
           className="input-phone-filter"
           id="client_phone"
           placeholder="+994 99 999-99-99"
           value={clientPhone}
-          onChange={(e) => setClientPhone(e.value)}
-          prefix="+"
-          useGrouping={false}
+          onChange={(e) => setClientPhone(e.target.value)}
+          inputMode="tel"
         />
       ) : null,
     [

@@ -1,6 +1,9 @@
 import { Nullable } from 'primereact/ts-helpers';
 
-import { ReservationSource, ReservationType } from './components/reservationTypes';
+import {
+  ReservationSource,
+  ReservationType,
+} from './components/reservationTypes';
 
 export interface ITotalAmount {
   advance: string;
@@ -80,7 +83,7 @@ export interface IServicesTableProps extends INavigationProps {
   from_date?: string;
   to_date?: string;
   client_name?: string;
-  client_phone?: number | null;
+  client_phone?: string;
   service_types?: IServiceType[] | number[];
   user_id?: number;
 }
@@ -96,7 +99,7 @@ export interface IReportsTableProps extends INavigationProps {
   from_date?: string;
   to_date?: string;
   client_name?: string;
-  client_phone?: number | null;
+  client_phone?: string;
   user_id?: number;
 }
 
@@ -105,7 +108,7 @@ export interface IBookingTableProps extends INavigationProps {
   from_date?: string;
   to_date?: string;
   client_name?: string;
-  client_phone?: number | null;
+  client_phone?: string;
   service_types?: IServiceType[] | number[];
   doctor_id?: number;
   reservation_type?: ReservationType;
